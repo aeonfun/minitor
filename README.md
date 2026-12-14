@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./docs/assets/readme-hero.jpg" alt="Minitor - monitor the current thing. Your dashboard for the internet: 47 column types (X, Reddit, Hacker News, GitHub, Hugging Face, arXiv, on-chain, prediction markets, and more) on one deck, local-first with zero infra." width="100%" />
+  <img src="./docs/assets/readme-hero.jpg" alt="Minitor - monitor the current thing. Shown as the Minitor mark, a dashed monitor with an orange eye, inside a white ring over a dusk sky and a sea of clouds." width="100%" />
 </p>
 
 <p align="center">
