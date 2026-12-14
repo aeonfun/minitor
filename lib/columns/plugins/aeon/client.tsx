@@ -78,7 +78,8 @@ function ConfigForm({ value, onChange }: ConfigFormProps<AeonConfig>) {
           />
           <p className="text-xs text-muted-foreground">
             <code>owner/repo</code> of your Aeon fork.
-            {value.source === "github-runs" && " Shows Skill Runner (aeon.yml) runs."}
+            {value.source === "github-runs" &&
+              " Shows Skill Runner runs (diel-cloud.yml and aeon.yml)."}
           </p>
         </div>
       ) : (

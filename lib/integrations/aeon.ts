@@ -26,7 +26,13 @@ const GITHUB_API = "https://api.github.com";
 // per-workflow endpoint (rather than the repo-wide run list + client filter)
 // matters: the scheduler and messages workflows fire far more often, so a
 // repo-wide page would bury skill runs entirely.
-const AEON_WORKFLOW_FILE = "aeon.yml";
+//
+// Aeon is being renamed to Diel Cloud (repo aeonfun/diel-cloud): the runner
+// moves to diel-cloud.yml and aeon.yml stays as a dispatch-only shim for a
+// while. A fork can carry either file (or both), so runs are read from both
+// and dispatch tries the new file first. Either repo name works as input:
+// GitHub redirects aeonfun/aeon to aeonfun/diel-cloud on the REST API.
+export const SKILL_RUNNER_WORKFLOW_FILES = ["diel-cloud.yml", "aeon.yml"] as const;
 
 export type AeonItem = FeedItem<AeonMeta>;
 
@@ -212,10 +218,35 @@ interface GHWorkflowRunsResponse {
   message?: string;
 }
 
+// One page of one Skill Runner workflow file's runs. null = that file is not
+// on the fork (404), which is normal while forks move between the two names.
+async function fetchWorkflowRunsPage(
+  fullRepo: string,
+  file: string,
+  limit: number,
+  page: number,
+): Promise<{ runs: GHRun[]; total?: number } | null> {
+  const params = new URLSearchParams({
+    per_page: String(Math.min(Math.max(limit, 1), 100)),
+    page: String(Math.max(page, 1)),
+  });
+  const url = `${GITHUB_API}/repos/${fullRepo}/actions/workflows/${file}/runs?${params}`;
+  const res = await fetchUpstream(url, { headers: ghHeaders(), cache: "no-store" });
+  if (res.status === 404) return null;
+  if (!res.ok) {
+    const body = await res.text().catch(() => "");
+    throw new Error(`GitHub ${res.status}: ${body.slice(0, 200)}`);
+  }
+  const json = (await res.json()) as GHWorkflowRunsResponse;
+  if (json.message) throw new Error(json.message);
+  return { runs: json.workflow_runs ?? [], total: json.total_count };
+}
+
 /**
- * github-runs — the Skill Runner (aeon.yml) workflow's runs on a fork, via the
- * per-workflow runs endpoint so skill runs aren't buried under the far more
- * frequent scheduler / messages runs.
+ * github-runs — the Skill Runner workflow's runs on a fork (diel-cloud.yml and
+ * the legacy aeon.yml, merged newest first), via the per-workflow runs
+ * endpoint so skill runs aren't buried under the far more frequent scheduler /
+ * messages runs.
  */
 export async function fetchAeonSkillRuns(
   repo: string,
@@ -223,23 +254,22 @@ export async function fetchAeonSkillRuns(
   page: number,
 ): Promise<{ items: AeonItem[]; hasMore: boolean }> {
   const fullRepo = normalizeGitHubRepo(repo);
-  const params = new URLSearchParams({
-    per_page: String(Math.min(Math.max(limit, 1), 100)),
-    page: String(Math.max(page, 1)),
-  });
-  const url = `${GITHUB_API}/repos/${fullRepo}/actions/workflows/${AEON_WORKFLOW_FILE}/runs?${params}`;
-  const res = await fetchUpstream(url, { headers: ghHeaders(), cache: "no-store" });
-  if (res.status === 404) {
-    // Fork without the Skill Runner workflow (or Actions disabled) — empty feed.
-    return { items: [], hasMore: false };
+  const pages = await Promise.all(
+    SKILL_RUNNER_WORKFLOW_FILES.map((file) => fetchWorkflowRunsPage(fullRepo, file, limit, page)),
+  );
+  // Neither file on the fork (or Actions disabled) — empty feed.
+  const found = pages.filter((p): p is NonNullable<typeof p> => p !== null);
+  if (found.length === 0) return { items: [], hasMore: false };
+
+  const seen = new Set<number>();
+  const runs: GHRun[] = [];
+  for (const p of found) {
+    for (const r of p.runs) {
+      if (seen.has(r.id)) continue;
+      seen.add(r.id);
+      runs.push(r);
+    }
   }
-  if (!res.ok) {
-    const body = await res.text().catch(() => "");
-    throw new Error(`GitHub ${res.status}: ${body.slice(0, 200)}`);
-  }
-  const json = (await res.json()) as GHWorkflowRunsResponse;
-  if (json.message) throw new Error(json.message);
-  const runs = json.workflow_runs ?? [];
 
   const items: AeonItem[] = runs.map((r) => {
     const startedAt = r.run_started_at ?? r.created_at;
@@ -280,9 +310,56 @@ export async function fetchAeonSkillRuns(
     };
   });
 
-  const total = json.total_count;
-  const hasMore = total != null ? Math.max(page, 1) * limit < total : items.length >= limit;
+  items.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+
+  const hasMore = found.some((p) =>
+    p.total != null ? Math.max(page, 1) * limit < p.total : p.runs.length >= limit,
+  );
   return { items, hasMore };
+}
+
+/**
+ * Dispatch one skill on a fork's Skill Runner. Tries diel-cloud.yml first and
+ * falls back to the legacy aeon.yml on 404 (a fork that has not migrated yet).
+ * Returns the workflow file that took the dispatch.
+ */
+export async function dispatchAeonSkill(
+  repo: string,
+  skill: string,
+  opts: { ref?: string; inputs?: Record<string, string>; token?: string } = {},
+): Promise<{ workflowFile: string }> {
+  const fullRepo = normalizeGitHubRepo(repo);
+  const name = skill.trim();
+  if (!name) throw new Error("Skill name is required.");
+  const headers: Record<string, string> = {
+    ...(ghHeaders() as Record<string, string>),
+    "content-type": "application/json",
+  };
+  const token = opts.token ?? process.env.GITHUB_TOKEN;
+  if (token) headers.authorization = `Bearer ${token}`;
+  const body = JSON.stringify({
+    ref: opts.ref ?? "main",
+    inputs: { ...(opts.inputs ?? {}), skill: name },
+  });
+
+  for (const file of SKILL_RUNNER_WORKFLOW_FILES) {
+    const url = `${GITHUB_API}/repos/${fullRepo}/actions/workflows/${file}/dispatches`;
+    // No retries: a retried POST after a lost 5xx/timeout could start the skill twice.
+    const res = await fetchUpstream(
+      url,
+      { method: "POST", headers, body, cache: "no-store" },
+      { retries: 0 },
+    );
+    if (res.status === 404) continue;
+    if (!res.ok) {
+      const text = await res.text().catch(() => "");
+      throw new Error(`GitHub ${res.status}: ${text.slice(0, 200)}`);
+    }
+    return { workflowFile: file };
+  }
+  throw new Error(
+    `No Skill Runner workflow on ${fullRepo} (looked for ${SKILL_RUNNER_WORKFLOW_FILES.join(", ")}).`,
+  );
 }
 
 // ---- github-articles ------------------------------------------------------
