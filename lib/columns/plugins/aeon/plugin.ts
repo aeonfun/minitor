@@ -8,7 +8,7 @@ import type { PluginMeta } from "@/lib/columns/types";
 // runs the local Aeon dashboard or only has the GitHub fork:
 //   dashboard-outputs  rich json-render card per skill run (dashboard up)
 //   dashboard-runs     recent Aeon-launched workflow runs   (dashboard up)
-//   github-runs        Skill Runner (aeon.yml) runs on a fork (GitHub API)
+//   github-runs        Skill Runner (diel-cloud.yml + aeon.yml) runs on a fork
 //   github-articles    output/articles/*.md long-form pieces (GitHub API)
 export const AEON_SOURCES = [
   "dashboard-outputs",
