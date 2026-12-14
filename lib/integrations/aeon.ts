@@ -134,7 +134,7 @@ async function getDashboardJson<T>(baseUrl: string, path: string): Promise<T> {
     );
   } catch {
     throw new Error(
-      `Can't reach the Aeon dashboard at ${base}. Start it with ./aeon in your fork (default http://localhost:5555).`,
+      `Can't reach the Diel Cloud dashboard at ${base}. Start it with ./diel-cloud in your fork (default http://localhost:5555).`,
     );
   }
   if (!res.ok) throw new Error(dashboardError(res.status));

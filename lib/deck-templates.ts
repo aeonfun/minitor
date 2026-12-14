@@ -115,7 +115,7 @@ const aiResearch: DeckTemplate = {
 };
 
 // Base Ecosystem
-// GitHub stars for aeonfun/diel-cloud + aaronjmars/aeon-agent + CoinGecko AEON
+// GitHub stars for aeonfun/diel-cloud + aeonfun/diel-cloud-aeon + CoinGecko AEON
 // watchlist + DeFiLlama top (operator filters category to Base) + X search
 // for "@aeonframework". No wallet-tx — it requires a wallet address per row
 // and a one-click template can't pick one for the operator.
@@ -125,7 +125,7 @@ const baseEcosystem: DeckTemplate = {
   name: "Base Ecosystem",
   tagline: "Aeon repos + AEON price + DeFiLlama + X",
   description:
-    "Tracks the Aeon project + the Base on-chain stack. Two GitHub-stars columns for aeon and aeon-agent, a CoinGecko watchlist with $AEON, a Dexscreener feed of every $AEON pair, the DeFiLlama protocol leaderboard, and the X feed for @aeonframework.",
+    "Tracks the Aeon project + the Base on-chain stack. Two GitHub-stars columns for diel-cloud and diel-cloud-aeon, a CoinGecko watchlist with $AEON, a Dexscreener feed of every $AEON pair, the DeFiLlama protocol leaderboard, and the X feed for @aeonframework.",
   accent: "#445ed0",
   iconName: "Layers",
   payload: {
@@ -139,8 +139,8 @@ const baseEcosystem: DeckTemplate = {
       },
       {
         typeId: "github-stars",
-        title: "Stars · aaronjmars/aeon-agent",
-        config: { repo: "aaronjmars/aeon-agent" },
+        title: "Stars · aeonfun/diel-cloud-aeon",
+        config: { repo: "aeonfun/diel-cloud-aeon" },
       },
       {
         typeId: "coingecko",
