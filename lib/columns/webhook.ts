@@ -163,8 +163,11 @@ export async function sendColumnWebhook(url: string, payload: WebhookPayload): P
       console.error(`[minitor] webhook for column ${payload.columnId} returned ${res.status}`);
     }
   } catch (err) {
+    // Column id goes in as an argument, not inside the format string, so a
+    // `%` in it cannot be read as a console format directive.
     console.error(
-      `[minitor] webhook POST failed for column ${payload.columnId}:`,
+      "[minitor] webhook POST failed for column %s:",
+      payload.columnId,
       err instanceof Error ? err.message : err,
     );
   } finally {

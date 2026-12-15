@@ -1,4 +1,5 @@
 import { fetchUpstream } from "@/lib/integrations/fetch";
+import { decodeEntities, stripTags } from "@/lib/integrations/text";
 import type { FeedItem } from "@/lib/columns/types";
 import { identiconUrl } from "@/lib/utils";
 
@@ -70,13 +71,7 @@ function mapHit(h: AlgoliaHit): FeedItem {
         ? Date.parse(h.created_at)
         : Date.now();
 
-  const snippet =
-    h.story_text
-      ?.replace(/<[^>]+>/g, "")
-      .replace(/&#x27;/g, "'")
-      .replace(/&quot;/g, '"')
-      .replace(/&amp;/g, "&")
-      .trim() ?? "";
+  const snippet = h.story_text ? decodeEntities(stripTags(h.story_text)).trim() : "";
 
   return {
     id: h.objectID,
