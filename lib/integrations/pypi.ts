@@ -1,4 +1,5 @@
 import { fetchUpstream } from "@/lib/integrations/fetch";
+import { decodeEntities } from "@/lib/integrations/text";
 import type { FeedItem } from "@/lib/columns/types";
 import type { PypiMeta } from "@/lib/columns/plugins/pypi/plugin";
 
@@ -55,18 +56,6 @@ interface RssItem {
 
 function stripCdata(s: string): string {
   return s.replace(/^<!\[CDATA\[([\s\S]*?)\]\]>$/m, "$1").trim();
-}
-
-function decodeEntities(s: string): string {
-  // RSS bodies are HTML-encoded; decode the entities we care about.
-  return s
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/&#x27;/g, "'")
-    .replace(/&apos;/g, "'");
 }
 
 function extractTag(block: string, tag: string): string {

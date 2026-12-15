@@ -1,4 +1,5 @@
 import { fetchUpstream } from "@/lib/integrations/fetch";
+import { decodeEntities, stripTags } from "@/lib/integrations/text";
 import type { FeedItem } from "@/lib/columns/types";
 
 // Mastodon via the public REST API. Two keyless modes exposed:
@@ -77,21 +78,15 @@ async function mastodonGet<T>(url: string): Promise<T> {
 // Strip Mastodon's HTML status content down to plain text. Mastodon returns
 // `content` as a sanitized HTML fragment with <p>, <br>, <a>, <span> only —
 // safe to text-strip without a full parser. Newlines come from <br> and </p>.
+// Remaining tags go through the shared strip-until-stable helper and entities
+// through the single-pass decoder (see lib/integrations/text.ts).
 function stripHtml(html: string): string {
-  return html
+  const text = html
     .replace(/<br\s*\/?>/gi, "\n")
     .replace(/<\/p>\s*<p[^>]*>/gi, "\n\n")
     .replace(/<\/?p[^>]*>/gi, "")
-    .replace(/<a [^>]*href="([^"]+)"[^>]*>([^<]*)<\/a>/gi, (_m, _href, text) => String(text))
-    .replace(/<[^>]+>/g, "")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/&#x27;/g, "'")
-    .trim();
+    .replace(/<a [^>]*href="([^"]+)"[^>]*>([^<]*)<\/a>/gi, (_m, _href, text) => String(text));
+  return decodeEntities(stripTags(text)).trim();
 }
 
 function avatarUrl(account: MastodonAccount | undefined): string {
