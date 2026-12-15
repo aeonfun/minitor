@@ -93,7 +93,8 @@ function ConfigForm({ value, onChange }: ConfigFormProps<AeonConfig>) {
               onChange={(e) => onChange({ ...value, baseUrl: e.target.value })}
             />
             <p className="text-xs text-muted-foreground">
-              Where <code>./aeon</code> serves the dashboard. Must be reachable from this machine.
+              Where <code>./diel-cloud</code> serves the dashboard. Must be reachable from this
+              machine.
             </p>
           </div>
           <div className="grid gap-1.5">
