@@ -2,10 +2,13 @@
   <img src="./docs/assets/readme-hero.jpg" alt="Minitor - monitor the current thing. Shown as the Minitor mark, a dashed monitor with an orange eye, inside a white ring over a dusk sky and a sea of clouds." width="100%" />
 </p>
 
+<h1 align="center">Minitor</h1>
+
 <p align="center">
   <strong>Star us&nbsp;❤️&nbsp;→</strong>&nbsp;&nbsp;
   <a href="https://github.com/aeonfun/minitor/stargazers"><img src="./docs/assets/btn-star.svg" alt="Star Minitor on GitHub" height="34" align="absmiddle"></a>&nbsp;&nbsp;
   <a href="#deploy--self-host"><img src="./docs/assets/btn-deploy.svg" alt="Deploy Minitor" height="34" align="absmiddle"></a>&nbsp;&nbsp;
+  <a href="https://www.aeon.fun/products#minitor"><img src="./docs/assets/btn-site.svg" alt="Minitor on aeon.fun" height="34" align="absmiddle"></a>&nbsp;&nbsp;
   <a href="https://x.com/aeonframework"><img src="./docs/assets/btn-x.svg" alt="@aeonframework on X" height="34" align="absmiddle"></a>
 </p>
 
