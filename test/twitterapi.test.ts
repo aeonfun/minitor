@@ -1,5 +1,5 @@
-import { describe, it, expect } from "vitest";
-import { tweetToFeedItem, twitterCreatedAtToIso } from "@/lib/integrations/twitterapi";
+import { afterEach, describe, it, expect, vi } from "vitest";
+import { tweetToFeedItem, twitterCreatedAtToIso, twitterApiKey, twitterapiSearch } from "@/lib/integrations/twitterapi";
 
 describe("twitterCreatedAtToIso", () => {
   it("normalizes Twitter-native createdAt to ISO", () => {
@@ -37,5 +37,40 @@ describe("tweetToFeedItem", () => {
 
   it("drops empty tweets", () => {
     expect(tweetToFeedItem({ text: "  " })).toBeNull();
+  });
+});
+
+describe("X column reader", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  });
+
+  it("isolates the selected key and encodes the query", async () => {
+    vi.stubEnv("BLIPBIRD_API_KEY", "new");
+    vi.stubEnv("TWITTER_API_KEY", "old");
+    const get = vi.fn().mockResolvedValue(Response.json({ tweets: [] }));
+    vi.stubGlobal("fetch", get);
+    expect(await twitterapiSearch("a & b")).toEqual([]);
+    const [url, init] = get.mock.calls[0];
+    expect(new URL(url).hostname).toBe("api.blipbird.com");
+    expect(new URL(url).searchParams.get("query")).toBe("a & b");
+    expect(new Headers(init.headers).get("x-api-key")).toBe("new");
+    expect(init.redirect).toBe("error");
+  });
+
+  it("keeps placeholder keys out of the Grok selection check", () => {
+    vi.stubEnv("BLIPBIRD_API_KEY", "...");
+    vi.stubEnv("TWITTER_API_KEY", " ");
+    expect(twitterApiKey()).toBeUndefined();
+  });
+
+  it("keeps a legacy key on the original host and reports 410", async () => {
+    vi.stubEnv("BLIPBIRD_API_KEY", "");
+    vi.stubEnv("TWITTER_API_KEY", "old");
+    const get = vi.fn().mockResolvedValue(new Response(null, { status: 410 }));
+    vi.stubGlobal("fetch", get);
+    await expect(twitterapiSearch("abc")).rejects.toThrow("410");
+    expect(new URL(get.mock.calls[0][0]).hostname).toBe("api.twitterapi.io");
   });
 });

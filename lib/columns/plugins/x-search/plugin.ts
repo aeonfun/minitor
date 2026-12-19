@@ -25,6 +25,6 @@ export const meta: PluginMeta<XSearchConfig, TweetMeta> = {
   capabilities: {
     paginated: true,
     rateLimitHint:
-      "Uses TWITTER_API_KEY (TwitterAPI.io) when set; otherwise XAI_API_KEY (Grok x_search).",
+      "Uses BLIPBIRD_API_KEY for paid reads. Clear the legacy TWITTER_API_KEY to use Grok when unset.",
   },
 };

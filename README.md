@@ -52,7 +52,7 @@ git clone https://github.com/aeonfun/minitor.git && cd minitor
 
 The launcher checks Node, picks the right package manager (npm / pnpm / yarn / bun based on lockfile), installs deps, copies `.env.example` → `.env.local` if missing, runs DB migrations against PGlite, and starts the dev server at `http://localhost:3000`. Re-running it just starts the server.
 
-For X columns, paste a **[TwitterAPI.io](https://twitterapi.io)** key into `TWITTER_API_KEY` in `.env.local` (preferred: structured tweets, exact engagement). Grok / News / Web / Farcaster still take an **[xAI API key](https://console.x.ai/)** in `XAI_API_KEY` - X columns fall back to it when TwitterAPI.io is unset. Keyless columns (Reddit, HN, Lobsters, Stack Overflow, DEV.to, Product Hunt, npm, PyPI, crates.io, Hugging Face, arXiv, Mastodon, RSS, Google News, GitHub, China Hot, YouTube channel/playlist, app reviews, wallet transactions, Polymarket, CoinGecko, DeFiLlama, Dexscreener) work out of the box with no keys.
+TwitterAPI.io discontinued service (HTTP 410). For X columns, set a separate paid `BLIPBIRD_API_KEY` in Settings or `.env.local`. To use Grok instead, clear both read keys and set `XAI_API_KEY`. Keyless columns (Reddit, HN, Lobsters, Stack Overflow, DEV.to, Product Hunt, npm, PyPI, crates.io, Hugging Face, arXiv, Mastodon, RSS, Google News, GitHub, China Hot, YouTube channel/playlist, app reviews, wallet transactions, Polymarket, CoinGecko, DeFiLlama, Dexscreener) work out of the box with no keys.
 
 **Other launcher subcommands:**
 
@@ -80,7 +80,7 @@ For X columns, paste a **[TwitterAPI.io](https://twitterapi.io)** key into `TWIT
 
 Full plugin manifest: [`lib/columns/plugins/manifest.ts`](lib/columns/plugins/manifest.ts). Add a new source by copying [`lib/columns/plugins/_template/`](lib/columns/plugins/_template/) — see [`lib/columns/README.md`](lib/columns/README.md) for the full contract.
 
-**Keys:** `TWITTER_API_KEY` for `x-search` / `x-trending` (TwitterAPI.io, preferred). `XAI_API_KEY` for those same X columns as fallback, plus `news-search`, `linkedin`, `facebook`, `instagram` (and Substack's keyword-only mode). Optional `NEYNAR_API_KEY` for Farcaster (demo-key fallback works), optional `YOUTUBE_API_KEY` for YouTube _search_ (channel / playlist Atom feeds are keyless), optional `GITHUB_TOKEN` for every `github-*` column (60 req/hr keyless → 5000 req/hr with a token; `github-discussions` follows the same rule), optional `COINGECKO_DEMO_API_KEY` for higher CoinGecko rate limits (keyless mode works fine for low-traffic decks). Everything else runs without keys.
+**Keys:** `BLIPBIRD_API_KEY` for `x-search` / `x-trending`. `XAI_API_KEY` for those same X columns as fallback, plus `news-search`, `linkedin`, `facebook`, `instagram` (and Substack's keyword-only mode). Optional `NEYNAR_API_KEY` for Farcaster (demo-key fallback works), optional `YOUTUBE_API_KEY` for YouTube _search_ (channel / playlist Atom feeds are keyless), optional `GITHUB_TOKEN` for every `github-*` column (60 req/hr keyless → 5000 req/hr with a token; `github-discussions` follows the same rule), optional `COINGECKO_DEMO_API_KEY` for higher CoinGecko rate limits (keyless mode works fine for low-traffic decks). Everything else runs without keys.
 
 ### Features
 

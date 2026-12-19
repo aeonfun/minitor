@@ -20,10 +20,17 @@ export const ENV_KEYS: EnvKeySpec[] = [
     required: true,
   },
   {
+    key: "BLIPBIRD_API_KEY",
+    label: "Blipbird",
+    description: "Paid X Search and Trending reads. Takes priority over the legacy key and Grok.",
+    signupUrl: "https://blipbird.com",
+    required: false,
+  },
+  {
     key: "TWITTER_API_KEY",
     label: "TwitterAPI.io",
     description:
-      "Preferred source for X · Search and X · Trending. Structured tweets with exact engagement counts. Falls back to XAI_API_KEY when unset.",
+      "Discontinued (HTTP 410). Clear this key to use Grok when no Blipbird key is set.",
     signupUrl: "https://twitterapi.io",
     required: false,
   },
